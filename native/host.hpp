@@ -1,6 +1,8 @@
 // PocketPane modifications to UxPlay, GPL-3.0-or-later.
 #include <gst/gst.h>
 #include <atomic>
+#include <cstdio>
+#include <string>
 
 static HWND host;
 static HANDLE channel;

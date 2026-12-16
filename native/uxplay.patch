@@ -59,7 +59,7 @@ index b6c1f1c..c6f36ca 100644
          gchar *debug = NULL;
          gboolean flushing = FALSE;
 diff --git a/uxplay.cpp b/uxplay.cpp
-index 86e84cc..c9125db 100644
+index 86e84cc..71f3c71 100644
 --- a/uxplay.cpp
 +++ b/uxplay.cpp
 @@ -78,6 +78,7 @@
@@ -115,7 +115,20 @@ index 86e84cc..c9125db 100644
          remote_clock_offset = 0;
          if (use_audio) {
              audio_renderer_stop();
-@@ -3425,6 +3425,7 @@ void real_main (int argc, char *argv[]) {
+@@ -2819,6 +2819,12 @@ extern "C" void report_client_request(void *cls, char *deviceid, char * model, c
+     }
+     // Pass device model to renderer for device frame display
+     if (*admit && use_video) {
++        if (name && *name) {
++            gchar *encoded = g_base64_encode((const guchar *)name, strnlen(name, 192));
++            std::string event = std::string("name ") + encoded + "\n";
++            report(event.c_str());
++            g_free(encoded);
++        }
+         video_renderer_set_device_model(model, name);
+     }
+ }
+@@ -3425,6 +3431,7 @@ void real_main (int argc, char *argv[]) {
  #else
  int main (int argc, char *argv[]) {
  #endif
@@ -123,7 +136,7 @@ index 86e84cc..c9125db 100644
      std::vector<char> server_hw_addr;
      std::string config_file = "";
  
-@@ -3479,7 +3480,7 @@ int main (int argc, char *argv[]) {
+@@ -3479,7 +3486,7 @@ int main (int argc, char *argv[]) {
      if (rcfile) {
          config_file = rcfile;
      } else {	
