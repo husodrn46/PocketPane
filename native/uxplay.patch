@@ -1,3 +1,29 @@
+diff --git a/lib/mdnsd/mdnsd.c b/lib/mdnsd/mdnsd.c
+index 97a1ba6..cc134b8 100644
+--- a/lib/mdnsd/mdnsd.c
++++ b/lib/mdnsd/mdnsd.c
+@@ -916,6 +916,9 @@ static void mdns_handle_query(mdnsd_t *mdnsd, const unsigned char *bytes,
+ static THREAD_RETVAL mdns_thread(void *arg)
+ {
+     mdnsd_t *mdnsd = arg;
++    // Repeat the initial announcements with exponential backoff (RFC 6762 8.3).
++    ULONGLONG next_announcement = GetTickCount64() + 1000;
++    unsigned int interval = 2000;
+ 
+     for (;;) {
+         fd_set rfds;
+@@ -936,6 +939,11 @@ static THREAD_RETVAL mdns_thread(void *arg)
+             break;
+         }
+ 
++        if (interval <= 8000 && GetTickCount64() >= next_announcement) {
++            mdnsd_announce(mdnsd, MDNSD_TTL_SERVICE);
++            next_announcement = GetTickCount64() + interval;
++            interval *= 2;
++        }
+         FD_ZERO(&rfds);
+         if (fd4 != -1) {
+             FD_SET(fd4, &rfds);
 diff --git a/lib/raop_handlers.h b/lib/raop_handlers.h
 index c9a8d5e..0025f0b 100644
 --- a/lib/raop_handlers.h
@@ -11,6 +37,20 @@ index c9a8d5e..0025f0b 100644
              }
              if ((raop->random_pw =  (char *) calloc(pin_len + 1 + 18, sizeof(char)))) {
                  char *pin = raop->random_pw;
+diff --git a/lib/raop_rtp_mirror.c b/lib/raop_rtp_mirror.c
+index 3abdda2..7ca8fd2 100644
+--- a/lib/raop_rtp_mirror.c
++++ b/lib/raop_rtp_mirror.c
+@@ -308,7 +308,9 @@ raop_rtp_mirror_thread(void *arg)
+                 logger_log(raop_rtp_mirror->logger, LOGGER_DEBUG,
+                            "raop_rtp_mirror tcp socket was closed by client (recv returned 0); got %d bytes of 128 byte header",readstart);
+                 FD_CLR(stream_fd, &rfds);
++                CLOSESOCKET(stream_fd);
+                 stream_fd = -1;
++                readstart = 0;
+                 continue;
+             } else if (payload == NULL && ret == -1) {
+                 int sock_err = SOCKET_GET_ERROR();
 diff --git a/renderers/audio_renderer.c b/renderers/audio_renderer.c
 index e3b4620..e915b45 100644
 --- a/renderers/audio_renderer.c
