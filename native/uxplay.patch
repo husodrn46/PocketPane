@@ -1,0 +1,134 @@
+diff --git a/lib/raop_handlers.h b/lib/raop_handlers.h
+index c9a8d5e..0025f0b 100644
+--- a/lib/raop_handlers.h
++++ b/lib/raop_handlers.h
+@@ -653,7 +653,7 @@ raop_handler_authorize(raop_conn_t *conn, http_request_t *request,
+             int pin_4  = random_pin();
+             if (pin_4 < 0) {
+                 logger_log(raop->logger, LOGGER_ERR, "Failed to generate random pin");
+-                pin_4 = 1234;
++                exit(3);
+             }
+             if ((raop->random_pw =  (char *) calloc(pin_len + 1 + 18, sizeof(char)))) {
+                 char *pin = raop->random_pw;
+diff --git a/renderers/audio_renderer.c b/renderers/audio_renderer.c
+index e3b4620..e915b45 100644
+--- a/renderers/audio_renderer.c
++++ b/renderers/audio_renderer.c
+@@ -26,6 +26,11 @@
+ #include "audio_renderer.h"
+ #define SECOND_IN_NSECS 1000000000ULL
+ 
++extern gboolean pane_muted(void);
++static GstPadProbeReturn mute_probe(GstPad *pad, GstPadProbeInfo *info, gpointer data) {
++    return pane_muted() ? GST_PAD_PROBE_DROP : GST_PAD_PROBE_OK;
++}
++
+ #define NFORMATS 2     /* set to 4 to enable AAC_LD and PCM:  allowed, but  never seen in real-world use */
+ 
+ static GstClockTime gst_audio_pipeline_base_time = GST_CLOCK_TIME_NONE;
+@@ -207,6 +212,9 @@ void audio_renderer_init(logger_t *render_logger, const char* audiosink, const b
+         renderer_type[i]->appsrc = gst_bin_get_by_name (GST_BIN (renderer_type[i]->pipeline), "audio_source");
+         renderer_type[i]->volume = gst_bin_get_by_name (GST_BIN (renderer_type[i]->pipeline), "volume");
+         if (renderer_type[i]->volume) {
++            GstPad *pad = gst_element_get_static_pad(renderer_type[i]->volume, "src");
++            gst_pad_add_probe(pad, GST_PAD_PROBE_TYPE_BUFFER, mute_probe, NULL, NULL);
++            gst_object_unref(pad);
+             g_object_set(renderer_type[i]->volume, "volume", volume_level, NULL);
+         }
+         switch (i) {
+diff --git a/renderers/video_renderer.c b/renderers/video_renderer.c
+index b6c1f1c..c6f36ca 100644
+--- a/renderers/video_renderer.c
++++ b/renderers/video_renderer.c
+@@ -32,6 +32,8 @@ window_handle_bus_sync_handler(GstBus *bus, GstMessage *message, gpointer user_d
+     if (gst_is_video_overlay_prepare_window_handle_message(message)) {
+         if (external_window_handle) {
+             GstElement *sink = GST_ELEMENT(GST_MESSAGE_SRC(message));
++            extern void pane_sink(GstElement *);
++            pane_sink(sink);
+             gst_video_overlay_set_window_handle(GST_VIDEO_OVERLAY(sink), (guintptr) external_window_handle);
+         }
+         gst_message_unref(message);
+@@ -929,6 +931,7 @@ static gboolean gstreamer_video_pipeline_bus_callback(GstBus *bus, GstMessage *m
+         }
+ 	break;      
+     case GST_MESSAGE_ERROR: {
++        exit(4);
+         GError *err = NULL;
+         gchar *debug = NULL;
+         gboolean flushing = FALSE;
+diff --git a/uxplay.cpp b/uxplay.cpp
+index 86e84cc..c9125db 100644
+--- a/uxplay.cpp
++++ b/uxplay.cpp
+@@ -78,6 +78,7 @@
+ #endif
+ 
+ 
++#include "host.hpp"
+ #define VERSION "1.74"
+ 
+ #define SECOND_IN_USECS 1000000
+@@ -2458,6 +2459,7 @@ static int register_dnssd() {
+         }
+     }
+ 
++    report("ready\n");
+     LOGD("register_dnssd: advertised AirPlay service with \"Features\" code = 0x%llX",
+          dnssd_get_airplay_features(dnssd));
+     return 0;
+@@ -2712,15 +2714,10 @@ extern "C" int video_set_codec_and_size(void *cls, video_codec_t codec, unsigned
+ }
+ 
+ extern "C" void display_pin(void *cls, char *pin) {
+-    int margin = 10;
+-    int spacing = 3;
+-    char *image = create_pin_display(pin, margin, spacing);
+-    if (!image) {
+-        LOGE("create_pin_display could not create pin image, pin = %s", pin);
+-    } else {
+-        LOGI("%s\n",image);     
+-        free (image);
+-    }
++    char code[16];
++    snprintf(code, sizeof code, "pin %.4s\n", pin);
++    report(code);
++
+ }
+ 
+ extern "C" const char *passwd(void *cls, int *len) {
+@@ -2751,6 +2748,7 @@ extern "C" void export_dacp(void *cls, const char *active_remote, const char *da
+ }
+ 
+ extern "C" void conn_init (void *cls) {
++    if (!session.exchange(true)) report("open\n");
+     open_connections++;
+     LOGD("Open connections: %i", open_connections);
+     //video_renderer_update_background(1);
+@@ -2761,6 +2759,8 @@ extern "C" void conn_destroy (void *cls) {
+     open_connections--;
+     LOGD("Open connections: %i", open_connections);
+     if (open_connections == 0) {
++        session = false;
++        report("ended\n");
+         remote_clock_offset = 0;
+         if (use_audio) {
+             audio_renderer_stop();
+@@ -3425,6 +3425,7 @@ void real_main (int argc, char *argv[]) {
+ #else
+ int main (int argc, char *argv[]) {
+ #endif
++    attachPane();
+     std::vector<char> server_hw_addr;
+     std::string config_file = "";
+ 
+@@ -3479,7 +3480,7 @@ int main (int argc, char *argv[]) {
+     if (rcfile) {
+         config_file = rcfile;
+     } else {	
+-        config_file = find_uxplay_config_file();
++        config_file.clear();
+     }
+     if (config_file.length()) {
+         read_config_file(config_file.c_str(), argv[0]);
