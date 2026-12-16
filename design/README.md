@@ -1,4 +1,4 @@
-# PocketPane design guide · 01
+# PocketPane design guide · 02
 
 ![PocketPane geometry and palette](identity.svg)
 
@@ -17,8 +17,22 @@ Use the [original PNG](PocketPane.png) for high-resolution artwork and the [mult
 - Segoe UI Variable with Segoe UI fallback. Title 28/36 semibold, section 20/28 semibold, body 14/20 regular, caption 12/16 regular. Respect OS scaling.
 - Mint signals an active connection or the primary action. Use onAccent for its label. Use error for failure text and an explicit retry action. No gradients or decorative glow.
 - Use 40 minimum control height, 8 between related actions, 16 inside cards and 24 between sections. Use a 2-unit visible keyboard focus outline. Respect system contrast and reduced motion.
-- Waiting: centered mark, “Ready to connect”, receiver name and two steps. Connecting: show progress and Cancel. Connected: prioritize the stream, with Pin, Audio and Disconnect in one compact toolbar. Ended: return to waiting. Error: show what failed and one next step.
+- Waiting: centered mark, “Ready to connect”, receiver name and two steps. Connecting: show progress and Cancel. Connected: follow the auto-hide behavior below. Ended: return to waiting. Error: show what failed and one next step.
 - Use 120 ms for feedback and 200 ms for transitions. Avoid looping decoration. Never animate the stream itself.
+
+## Connected view · Auto-hide controls
+
+Enable **Settings → Appearance → Auto-hide controls** by default. Persist the preference. When disabled, keep both bars visible. This setting applies only while mirroring.
+
+- **Idle.** Show only the phone screen with a subtle window shadow and rounded outer corners. Hide the title bar, window buttons and bottom toolbar. Reserve no empty strips. Keep the video aspect ratio and preserve all source pixels.
+- **Pointer enters.** Reveal both translucent overlays together over 180 ms, overriding the standard 200 ms transition. The top bar contains the device name, a drag region and native minimize, maximize/restore and close actions. The bottom bar contains Pin, Audio, Full screen and Disconnect.
+- **Pointer leaves.** Start one 800 ms timer after the pointer leaves the entire window, including the overlays. Then fade both bars out over 180 ms. Cancel hiding on re-entry. Moving between the video and either bar must never restart the animation or cause flicker.
+- **Interaction.** Keep controls visible during a drag, while a menu is open or while a control has keyboard focus. Tab reveals controls before focus moves to them. A touch tap on the video reveals hidden controls. Hidden overlays must not intercept pointer input. Respect reduced motion with instant transitions.
+- **Layout invariant.** Showing or hiding controls must never move or resize the window or video, change the video scale or interrupt playback. Animate only the overlays.
+
+### Acceptance checks
+
+Compare the video bounds before, during and after hover in portrait and landscape. Verify that re-entry after 500 ms cancels hiding, that a stationary pointer inside keeps controls visible, and that disabling auto-hide survives a restart. Confirm keyboard access with the pointer outside the window.
 
 ## Review
 
