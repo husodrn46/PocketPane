@@ -10,6 +10,7 @@ internal sealed partial class Pane : Form, IMessageFilter
     private Appearance appearance = Appearance.Load(preferences);
     private readonly Panel screen = new() { BackColor = Color.Black, Enabled = false, Visible = false, Dock = DockStyle.Fill };
     private readonly PictureBox mark = new() { SizeMode = PictureBoxSizeMode.Zoom, Image = Image.FromStream(Theme.Asset("Mark")) };
+    private readonly Label pairing = LabelFor(20, true);
     private readonly Label title = LabelFor(28, true), detail = LabelFor(14), note = LabelFor(12);
     private readonly ActionButton settings, action;
     private readonly Receiver receiver;
@@ -34,7 +35,7 @@ internal sealed partial class Pane : Form, IMessageFilter
         DoubleBuffered = true;
         settings = new("Settings", Settings);
         action = new("Retry", () => _ = Restart()) { Active = true };
-        Controls.AddRange([mark, title, detail, note, settings, action, screen]);
+        Controls.AddRange([mark, title, detail, note, pairing, settings, action, screen]);
         receiver = new(this);
         receiver.Message += Receive;
         SetupBars();
@@ -65,13 +66,14 @@ internal sealed partial class Pane : Form, IMessageFilter
     private int Px(int value) => LogicalToDeviceUnits(value);
     private void Arrange()
     {
-        MinimumSize = new(Px(432), Px(448));
+        MinimumSize = new(Px(432), Px(480));
         int w = ClientSize.Width, h = ClientSize.Height;
         int y = Math.Max(Px(60), (h - Px(288)) / 2);
         mark.SetBounds((w - Px(96)) / 2, y, Px(96), Px(96));
         title.SetBounds(0, y + Px(116), w, Px(44));
         detail.SetBounds(Px(16), y + Px(164), w - Px(32), Px(72));
-        action.SetBounds((w - Px(120)) / 2, y + Px(244), Px(120), Px(40));
+        pairing.SetBounds(0, y + Px(224), w, Px(36));
+        action.SetBounds((w - Px(120)) / 2, y + Px(264), Px(120), Px(40));
         settings.SetBounds(w - Px(112), Px(16), Px(96), Px(40));
         note.SetBounds(0, h - Px(44), w, Px(32));
     }
@@ -82,6 +84,7 @@ internal sealed partial class Pane : Form, IMessageFilter
         BackColor = Theme.ColorOf("canvas");
         ForeColor = Theme.ColorOf("text");
         detail.ForeColor = note.ForeColor = Theme.ColorOf("secondary");
+        pairing.ForeColor = Theme.ColorOf("accent");
         title.ForeColor = Theme.ColorOf(state == "error" ? "error" : "text");
         foreach (var bar in new[] { top, bottom })
         {
@@ -116,6 +119,7 @@ internal sealed partial class Pane : Form, IMessageFilter
         if (state == "live" && value != "live") LeaveVideo();
         state = value;
         since = Environment.TickCount64;
+        pairing.Text = value is "ready" or "open" or "ended" ? $"AirPlay code   {receiver.Code}" : "";
         if (value == "live")
         {
             first = sample = since;
@@ -132,7 +136,7 @@ internal sealed partial class Pane : Form, IMessageFilter
         (title.Text, detail.Text) = value switch
         {
             "ready" => ("Ready to connect", "1.  Open Control Center on your iPhone.\n2.  Tap Screen Mirroring and select PocketPane."),
-            "open" => ("Connecting…", "Waiting for your iPhone to send video."),
+            "open" => ("Connecting…", "Enter the AirPlay code on your iPhone if prompted."),
             "pin" => ("Enter code on iPhone", reason),
             "ended" => ("Disconnected", "Ready for another session."),
             "error" => ("Receiver unavailable", reason),

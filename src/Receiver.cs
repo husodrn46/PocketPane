@@ -10,7 +10,7 @@ internal sealed class Receiver(Control owner) : IDisposable
     private TimeSpan previous;
     private long sampled;
     public event Action<string>? Message;
-    public int? Id => worker?.Id;
+    public string Code { get; private set; } = "";
 
     public void Start(nint handle)
     {
@@ -20,7 +20,7 @@ internal sealed class Receiver(Control owner) : IDisposable
         var info = new ProcessStartInfo(Path.Combine(root, "PocketPane.Receiver.exe"))
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true,
-            RedirectStandardError = true, WorkingDirectory = root,
+            RedirectStandardInput = true, RedirectStandardError = true, WorkingDirectory = root,
             Arguments = "-n PocketPane -nh -pw -p 35000 -fps 60 -reset 12 -vs d3d11videosink -as wasapisink"
         };
         info.Environment["POCKETPANE_HWND"] = handle.ToString();
@@ -38,6 +38,9 @@ internal sealed class Receiver(Control owner) : IDisposable
         p.Exited += (_, _) => Send("exit");
         if (!p.Start()) throw new IOException();
         worker = p;
+        Code = System.Security.Cryptography.RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
+        p.StandardInput.WriteLine(Code);
+        p.StandardInput.Close();
         p.BeginOutputReadLine();
         p.BeginErrorReadLine();
         sampled = Environment.TickCount64;

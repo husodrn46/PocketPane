@@ -59,7 +59,7 @@ index b6c1f1c..c6f36ca 100644
          gchar *debug = NULL;
          gboolean flushing = FALSE;
 diff --git a/uxplay.cpp b/uxplay.cpp
-index 86e84cc..71f3c71 100644
+index 86e84cc..4cf17af 100644
 --- a/uxplay.cpp
 +++ b/uxplay.cpp
 @@ -78,6 +78,7 @@
@@ -70,7 +70,23 @@ index 86e84cc..71f3c71 100644
  #define VERSION "1.74"
  
  #define SECOND_IN_USECS 1000000
-@@ -2458,6 +2459,7 @@ static int register_dnssd() {
+@@ -2150,7 +2151,14 @@ static void parse_arguments (int argc, char *argv[]) {
+                     exit(1);
+                 }
+             } else {
+-                pin_pw = 3;  //a random password (pin) will be displayed at each connection
++                // Read a fresh code from the parent pipe, never from the command line.
++                char secret[16] = {};
++                if (!fgets(secret, sizeof secret, stdin)) exit(3);
++                password.assign(secret, strcspn(secret, "\r\n"));
++                SecureZeroMemory(secret, sizeof secret);
++                if (password.size() != 6 || password.find_first_not_of("0123456789") != std::string::npos)
++                    exit(3);
++                pin_pw = 2;
+             }
+         } else if (arg == "-dacp") {
+             dacpfile.erase();
+@@ -2458,6 +2466,7 @@ static int register_dnssd() {
          }
      }
  
@@ -78,7 +94,7 @@ index 86e84cc..71f3c71 100644
      LOGD("register_dnssd: advertised AirPlay service with \"Features\" code = 0x%llX",
           dnssd_get_airplay_features(dnssd));
      return 0;
-@@ -2712,15 +2714,10 @@ extern "C" int video_set_codec_and_size(void *cls, video_codec_t codec, unsigned
+@@ -2712,15 +2721,10 @@ extern "C" int video_set_codec_and_size(void *cls, video_codec_t codec, unsigned
  }
  
  extern "C" void display_pin(void *cls, char *pin) {
@@ -98,7 +114,7 @@ index 86e84cc..71f3c71 100644
  }
  
  extern "C" const char *passwd(void *cls, int *len) {
-@@ -2751,6 +2748,7 @@ extern "C" void export_dacp(void *cls, const char *active_remote, const char *da
+@@ -2751,6 +2755,7 @@ extern "C" void export_dacp(void *cls, const char *active_remote, const char *da
  }
  
  extern "C" void conn_init (void *cls) {
@@ -106,7 +122,7 @@ index 86e84cc..71f3c71 100644
      open_connections++;
      LOGD("Open connections: %i", open_connections);
      //video_renderer_update_background(1);
-@@ -2761,6 +2759,8 @@ extern "C" void conn_destroy (void *cls) {
+@@ -2761,6 +2766,8 @@ extern "C" void conn_destroy (void *cls) {
      open_connections--;
      LOGD("Open connections: %i", open_connections);
      if (open_connections == 0) {
@@ -115,7 +131,7 @@ index 86e84cc..71f3c71 100644
          remote_clock_offset = 0;
          if (use_audio) {
              audio_renderer_stop();
-@@ -2819,6 +2819,12 @@ extern "C" void report_client_request(void *cls, char *deviceid, char * model, c
+@@ -2819,6 +2826,12 @@ extern "C" void report_client_request(void *cls, char *deviceid, char * model, c
      }
      // Pass device model to renderer for device frame display
      if (*admit && use_video) {
@@ -128,7 +144,7 @@ index 86e84cc..71f3c71 100644
          video_renderer_set_device_model(model, name);
      }
  }
-@@ -3425,6 +3431,7 @@ void real_main (int argc, char *argv[]) {
+@@ -3425,6 +3438,7 @@ void real_main (int argc, char *argv[]) {
  #else
  int main (int argc, char *argv[]) {
  #endif
@@ -136,7 +152,7 @@ index 86e84cc..71f3c71 100644
      std::vector<char> server_hw_addr;
      std::string config_file = "";
  
-@@ -3479,7 +3486,7 @@ int main (int argc, char *argv[]) {
+@@ -3479,7 +3493,7 @@ int main (int argc, char *argv[]) {
      if (rcfile) {
          config_file = rcfile;
      } else {	

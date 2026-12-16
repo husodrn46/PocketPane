@@ -47,4 +47,3 @@ try
 }
 finally { File.Delete(path); }
 Console.WriteLine("Overlay timing, interaction, four DPI layouts, two orientations and preference persistence passed.");
-
