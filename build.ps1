@@ -39,3 +39,5 @@ if (!$ShellOnly) {
 Invoke-Checked dotnet publish src -c Release -r win-x64 --self-contained false -o $out
 Invoke-Checked dotnet run --project tests -c Release
 Copy-Item THIRD-PARTY.md $out
+New-Item -Type Directory -Force "$out\licenses" | Out-Null
+Copy-Item licenses\*.txt "$out\licenses"

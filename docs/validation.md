@@ -11,6 +11,18 @@ frame. Pairing time can contribute to this interval. Windows reported VideoDecod
 activity for the receiver process. The session used IPv6. The phone's iOS build
 was not collected. No screenshots or packet contents are stored in the repository.
 
+A subsequent iPhone 16 run reached **10 minutes 31 seconds** in the same
+desktop and native receiver processes. Two transport connections stayed up
+for the sampled interval. The first frame took 656 ms. The fitted portrait
+surface was 295 × 640 px. Across 619 connected process samples the average
+normalized CPU was 0.32% and mean combined working set was 163 MiB
+(range 141–206 MiB). This was a mostly stationary screen. Of 563 video
+samples starting about 57 seconds into playback, 93 showed new frames.
+Motion reached about 60 FPS and the final sample showed 32 FPS. These numbers
+are not a sustained full-motion benchmark. No glass-to-glass latency or
+audio quality measurement is inferred. Three consecutive reconnections
+without replacing the receiver remain a separate acceptance check.
+
 Separate hardware and UI checks:
 
 * Local Ethernet DNS-SD returned both service types. On this multi-adapter
@@ -23,8 +35,8 @@ Separate hardware and UI checks:
   Physical multi-monitor DPI transitions and touch need manual testing.
 * Live screenshots supplied by the tester showed video with both bars present
   and hidden at the same bounds. The next build fits the window on caps changes.
-* The BLE peripheral capability probe passed, but the operating system returned
-  RadioNotAvailable when creating the HID service.
+* The disabled Bluetooth radio caused RadioNotAvailable. After turning it on,
+  the custom UUID, HID service and advertising probes passed. See [input](input.md).
 
 ## Reproduction
 

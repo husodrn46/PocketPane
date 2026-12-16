@@ -18,6 +18,22 @@ until its actual dependency closure and source delivery have been reviewed.
 | GCC/MinGW-w64 runtimes and GLib | GCC Runtime Library Exception where applicable, mixed permissive MinGW terms, LGPL GLib. Retain per-file notices and check each runtime DLL. |
 | [.NET and Windows Forms](https://github.com/dotnet/winforms) | MIT with separate third-party notices. Framework-dependent app requires a separately installed Microsoft Windows Desktop Runtime. |
 
+## Bluetooth source attribution
+
+The files in src/Control/BleHid.cs, Geometry.cs and HidReports.cs adapt
+[OpeniPhone](https://github.com/wds3817/OpeniPhone/tree/0c58cfb5d45bd7a4763abc4f3a8c194e4fa6c530)
+under the [MIT license](licenses/OpeniPhone-MIT.txt), copyright 2026
+OpeniPhone contributors. The BLE transport is derived from
+[phoneuse-windows](https://github.com/Azulitoquintero/phoneuse-windows/tree/83fc918afd1b7013c2132de61cd5594229221097),
+phoneuse and TypeOver. See the [retained MIT notice](licenses/phoneuse-windows-MIT.txt)
+for Azulitoquintero, Aleksey Smolenchuk and Saqib Shaikh. Changes include
+targeted single-peer delivery, orientation-aware mapping, local controls,
+focus handling and English diagnostics. windows-ble-hid was reviewed under
+MIT and no code was imported from it. WinRT projections use the Microsoft
+Windows SDK and C#/WinRT runtime. Review the SDK redistribution list and
+retain the [C#/WinRT MIT notice](https://github.com/microsoft/CsWinRT/blob/master/LICENSE)
+when packaging.
+
 The build exports the installed MSYS2 package versions and UxPlay and llhttp licenses.
 Package inventory includes development tools and is not a runtime bill of materials.
 The PocketPane shell and branding have no general redistribution license selected.

@@ -118,6 +118,7 @@ internal sealed partial class Pane
 
     private void LeaveVideo()
     {
+        _ = PauseAsync();
         top.Hide();
         bottom.Hide();
         menu.Close();
@@ -188,6 +189,7 @@ internal sealed partial class Pane
         }
         if (m.Msg == 0x101 && (Keys)m.WParam == Keys.Tab) return true;
         if (m.Msg != 0x100) return false;
+        if (InputKey(m)) return true;
         switch ((Keys)m.WParam)
         {
             case Keys.F11: FullScreen(); return true;
@@ -197,6 +199,7 @@ internal sealed partial class Pane
                 Activate();
                 return true;
             case Keys.Tab:
+                if (dragging) _ = PauseAsync();
                 keyboard = true;
                 UpdateBars(Environment.TickCount64);
                 var controls = top.Actions.Concat(bottom.Actions).ToList();

@@ -40,6 +40,7 @@ internal sealed partial class Pane : Form, IMessageFilter
         receiver = new(this);
         receiver.Message += Receive;
         SetupBars();
+        SetupControl();
         Resize += (_, _) => Arrange();
         DpiChanged += (_, _) => BeginInvoke(Arrange);
         Shown += (_, _) =>
@@ -52,8 +53,16 @@ internal sealed partial class Pane : Form, IMessageFilter
             timer.Start();
             _ = Restart();
         };
-        FormClosing += (_, _) =>
+        FormClosing += async (_, e) =>
         {
+            if (!closing && hid != null)
+            {
+                e.Cancel = true;
+                closing = true;
+                await StopBluetooth();
+                BeginInvoke(Close);
+                return;
+            }
             closing = true;
             Application.RemoveMessageFilter(this);
             timer.Dispose();

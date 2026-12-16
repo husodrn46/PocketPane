@@ -10,6 +10,9 @@
   <ItemGroup>
     <Compile Include="../src/Appearance.cs" />
     <Compile Include="../src/Chrome.cs" />
+    <Compile Include="../src/Control/Geometry.cs" />
+    <Compile Include="../src/Control/PhysicalKeys.cs" />
+    <Compile Include="../src/Control/HidReports.cs" />
     <EmbeddedResource Include="../design/tokens.json" LogicalName="Tokens" />
   </ItemGroup>
 </Project>

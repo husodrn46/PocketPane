@@ -63,8 +63,10 @@ No account, telemetry, recording feature, Internet relay or companion app.
 Discovery shares the receiver name and protocol identifiers on the local
 network. Device names and passcodes are used in memory. The receiver may
 listen on multiple adapters. Only run it on a trusted network. The alpha
-does not support protected playback, locked-screen operation or general
-remote control. An [isolated HID experiment](docs/input.md) is opt-in.
+does not support protected playback, locked-screen operation or remote unlock. [Device Control](docs/input.md) is experimental and off by default.
+Use Settings → Device Control to check Bluetooth and start pairing.
+Input requires AssistiveTouch, four encrypted subscriptions, live mirroring
+and explicit confirmation. Physical control validation is still pending.
 
 [Architecture](docs/architecture.md) · [Design](design/README.md) ·
 [Third-party terms](THIRD-PARTY.md) · [Validation](docs/validation.md)
