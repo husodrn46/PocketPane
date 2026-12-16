@@ -88,9 +88,21 @@ internal sealed partial class Pane
         menu.Show(anchor, new Point(0, anchor.Height));
     }
 
+    private Size frame;
+    private Rectangle waitingBounds;
+    private void FitVideo()
+    {
+        if (frame.IsEmpty || full || moving || WindowState != FormWindowState.Normal) return;
+        Bounds = PocketPane.Layout.Fit(Bounds, Screen.FromControl(this).WorkingArea, frame, DeviceDpi);
+    }
+
     private void EnterVideo()
     {
+        waitingBounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
         fade = new();
+        foreach (var control in new Control[] { mark, title, detail, note, settings, action, pairing })
+            control.Visible = false;
+        Arrange();
         top.Caption.Text = device;
         detail.Text = "";
         screen.BringToFront();
@@ -100,6 +112,7 @@ internal sealed partial class Pane
         DwmSetWindowAttribute(Handle, 33, ref round, 4);
         var margins = new Padding(1);
         DwmExtendFrameIntoClientArea(Handle, ref margins);
+        FitVideo();
         UpdateBars(Environment.TickCount64);
     }
 
@@ -114,6 +127,13 @@ internal sealed partial class Pane
         DwmExtendFrameIntoClientArea(Handle, ref margins);
         FormBorderStyle = FormBorderStyle.Sizable;
         screen.Visible = false;
+        screen.AccessibleDescription = null;
+        frame = Size.Empty;
+        foreach (var control in new Control[] { mark, title, detail, note, settings, pairing })
+            control.Visible = true;
+        if (WindowState == FormWindowState.Normal)
+            Bounds = new Rectangle(Location, waitingBounds.Size);
+        Arrange();
     }
 
     private void MaximizeRestore()
@@ -139,6 +159,7 @@ internal sealed partial class Pane
         }
         full = !full;
         expand.Text = full ? "Exit full" : "Full screen";
+        expand.AccessibleName = expand.Text;
     }
 
     private void UpdateBars(long now)
@@ -160,11 +181,12 @@ internal sealed partial class Pane
     public bool PreFilterMessage(ref Message m)
     {
         if (state != "live" || menu.Visible) return false;
-        if (m.Msg is 0x201 or 0x246)
+        if (m.Msg is 0x201 or 0x246 or 0xA1)
         {
             keyboard = false;
             tapped = Environment.TickCount64 + 1000;
         }
+        if (m.Msg == 0x101 && (Keys)m.WParam == Keys.Tab) return true;
         if (m.Msg != 0x100) return false;
         switch ((Keys)m.WParam)
         {
@@ -197,7 +219,8 @@ internal sealed partial class Pane
             int edge = Px(6);
             int x = p.X < edge ? 0 : p.X >= ClientSize.Width - edge ? 2 : 1;
             int y = p.Y < edge ? 0 : p.Y >= ClientSize.Height - edge ? 2 : 1;
-            int hit = new int[,] { { 13, 12, 14 }, { 10, 1, 11 }, { 16, 15, 17 } }[y, x];
+            int hit = y == 0 ? (x == 0 ? 13 : x == 1 ? 12 : 14) :
+                y == 2 ? (x == 0 ? 16 : x == 1 ? 15 : 17) : (x == 0 ? 10 : x == 1 ? 1 : 11);
             m.Result = hit;
             return;
         }

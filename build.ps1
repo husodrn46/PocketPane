@@ -29,8 +29,9 @@ if (!$ShellOnly) {
     Invoke-Checked tar -xf .build\source.tar -C .build\src
     Invoke-Checked git apply --directory=.build/src native/uxplay.patch
     Copy-Item native\host.hpp .build\src
-    Invoke-Checked $bash -lc 'cmake -S .build/src -B .build/bin -G Ninja -DCMAKE_BUILD_TYPE=Release -DNO_X11_DEPS=ON && cmake --build .build/bin --parallel 6'
+    Invoke-Checked $bash -lc 'cmake -S .build/src -B .build/bin -G Ninja -DCMAKE_BUILD_TYPE=Release -DNO_X11_DEPS=ON -DNO_MARCH_NATIVE=ON && cmake --build .build/bin --parallel 6'
     Copy-Item .build\bin\uxplay.exe "$out\PocketPane.Receiver.exe"
+    Copy-Item .build\src\lib\llhttp\LICENSE-MIT "$out\llhttp-LICENSE.txt"
     Copy-Item .build\src\LICENSE "$out\UxPlay-LICENSE.txt"
     Invoke-Checked $bash -lc 'pacman -Q > artifacts/win-x64/packages.txt'
     [IO.File]::WriteAllText("$out\runtime.txt", (Resolve-Path "$Msys\ucrt64").Path)

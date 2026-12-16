@@ -8,12 +8,13 @@ internal sealed partial class Pane : Form, IMessageFilter
     private static readonly string preferences = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PocketPane", "appearance.json");
     private Appearance appearance = Appearance.Load(preferences);
-    private readonly Panel screen = new() { BackColor = Color.Black, Enabled = false, Visible = false, Dock = DockStyle.Fill };
+    private readonly Panel screen = new() { AccessibleName = "Mirrored video", BackColor = Color.Black, Enabled = false, Visible = false, Dock = DockStyle.Fill };
     private readonly PictureBox mark = new() { SizeMode = PictureBoxSizeMode.Zoom, Image = Image.FromStream(Theme.Asset("Mark")) };
     private readonly Label pairing = LabelFor(20, true);
     private readonly Label title = LabelFor(28, true), detail = LabelFor(14), note = LabelFor(12);
     private readonly ActionButton settings, action;
     private readonly Receiver receiver;
+    private readonly Font pinFont = Theme.Face(28, true);
     private readonly System.Windows.Forms.Timer timer = new() { Interval = 15 };
     private string state = "starting", device = "iPhone", metrics = "";
     private long since, opened, sample, lastCount, frames, first, startupMs;
@@ -56,6 +57,7 @@ internal sealed partial class Pane : Form, IMessageFilter
             closing = true;
             Application.RemoveMessageFilter(this);
             timer.Dispose();
+            pinFont.Dispose();
             receiver.Dispose();
             top.Dispose();
             bottom.Dispose();
@@ -66,7 +68,7 @@ internal sealed partial class Pane : Form, IMessageFilter
     private int Px(int value) => LogicalToDeviceUnits(value);
     private void Arrange()
     {
-        MinimumSize = new(Px(432), Px(480));
+        MinimumSize = state == "live" ? new(Px(248), Px(200)) : new(Px(432), Px(480));
         int w = ClientSize.Width, h = ClientSize.Height;
         int y = Math.Max(Px(60), (h - Px(288)) / 2);
         mark.SetBounds((w - Px(96)) / 2, y, Px(96), Px(96));
@@ -116,8 +118,9 @@ internal sealed partial class Pane : Form, IMessageFilter
 
     private void SetState(string value, string reason = "")
     {
-        if (state == "live" && value != "live") LeaveVideo();
+        bool leaving = state == "live" && value != "live";
         state = value;
+        if (leaving) LeaveVideo();
         since = Environment.TickCount64;
         pairing.Text = value is "ready" or "open" or "ended" ? $"AirPlay code   {receiver.Code}" : "";
         if (value == "live")
@@ -142,7 +145,7 @@ internal sealed partial class Pane : Form, IMessageFilter
             "error" => ("Receiver unavailable", reason),
             _ => ("Starting receiver…", "Preparing AirPlay on your local network.")
         };
-        detail.Font = value == "pin" ? Theme.Face(28, true) : Font;
+        detail.Font = value == "pin" ? pinFont : Font;
         note.Text = "Local network only   ·   No recording";
         action.Visible = value is "error" or "open" or "pin";
         action.Text = value == "error" ? "Retry" : "Cancel";
@@ -163,6 +166,13 @@ internal sealed partial class Pane : Form, IMessageFilter
             case "ended": SetState("ended"); break;
             case "exit": SetState("error", "Receiver stopped. Check GStreamer and ports 35000–35002, then retry."); break;
             default:
+                if (line.Split(' ') is ["size", var width, var height] &&
+                    int.TryParse(width, out int w) && int.TryParse(height, out int h) &&
+                    w is > 0 and <= 16384 && h is > 0 and <= 16384)
+                {
+                    frame = new Size(w, h);
+                    if (state == "live") FitVideo();
+                }
                 if (line.StartsWith("pin ") && line.Length == 8 && line[4..].All(char.IsAsciiDigit) && state != "live")
                     SetState("pin", line[4..]);
                 if (line.StartsWith("name "))
@@ -202,6 +212,7 @@ internal sealed partial class Pane : Form, IMessageFilter
             frames = 0;
             sample = now;
             stats.Text = metrics;
+            screen.AccessibleDescription = metrics;
         }
         UpdateBars(now);
     }

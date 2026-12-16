@@ -44,6 +44,18 @@ internal sealed class AutoHide
 
 internal static class Layout
 {
+    public static Rectangle Fit(Rectangle window, Rectangle area, Size frame, int dpi)
+    {
+        double ratio = frame.Width / (double)frame.Height;
+        int longest = Math.Max(window.Width, window.Height);
+        double height = Math.Min(longest / Math.Max(1, ratio), Math.Min(area.Height, area.Width / ratio));
+        int w = Math.Min(area.Width, Math.Max(248 * dpi / 96, (int)Math.Round(height * ratio)));
+        int h = Math.Min(area.Height, Math.Max(200 * dpi / 96, (int)Math.Round(height)));
+        return new Rectangle(
+            Math.Clamp(window.Left + (window.Width - w) / 2, area.Left, area.Right - w),
+            Math.Clamp(window.Top + (window.Height - h) / 2, area.Top, area.Bottom - h), w, h);
+    }
+
     public static (Rectangle Top, Rectangle Bottom) Bars(Rectangle video, int dpi)
     {
         int h = (int)Math.Round(56 * dpi / 96d);

@@ -24,6 +24,13 @@ internal static class Theme
 internal sealed class ActionButton : Button
 {
     internal bool Active;
+    internal string? Symbol;
+    private readonly Font glyph = new("Segoe Fluent Icons", 12);
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) glyph.Dispose();
+        base.Dispose(disposing);
+    }
     public ActionButton(string label, Action action)
     {
         Text = label;
@@ -55,7 +62,7 @@ internal sealed class ActionButton : Button
             using var pen = new Pen(Theme.ColorOf(Active ? "onAccent" : "accent"), LogicalToDeviceUnits(2)) { Alignment = PenAlignment.Inset };
             g.DrawPath(pen, path);
         }
-        TextRenderer.DrawText(g, Text, Font, ClientRectangle, Theme.ColorOf(Active ? "onAccent" : "text"),
+        TextRenderer.DrawText(g, Symbol ?? Text, Symbol == null ? Font : glyph, ClientRectangle, Theme.ColorOf(Active ? "onAccent" : "text"),
             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
     }
 }
@@ -64,6 +71,12 @@ internal sealed class Overlay : Form
 {
     public readonly Label Caption = new() { TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true, UseMnemonic = false };
     public readonly List<ActionButton> Actions = [];
+    private readonly ToolTip tips = new();
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) tips.Dispose();
+        base.Dispose(disposing);
+    }
     protected override bool ShowWithoutActivation => true;
     public Overlay()
     {
@@ -100,12 +113,27 @@ internal sealed class Overlay : Form
     public void Arrange(int dpi, bool centered)
     {
         int Px(int x) => x * dpi / 96;
-        int total = Actions.Sum(b => Px((int)b.Tag! + 8));
+        bool compact = Width < Px(416);
+        int ControlWidth(ActionButton b) => Px(compact ? 40 : (int)b.Tag!);
+        int total = Actions.Sum(b => ControlWidth(b) + Px(8));
         int x = centered ? (Width - total + Px(8)) / 2 : Width - total;
-        Caption.SetBounds(Px(16), 0, Math.Max(0, x - Px(24)), Height);
+        Caption.SetBounds(Px(8), 0, Math.Max(0, x - Px(12)), Height);
         foreach (var b in Actions)
         {
-            int width = Px((int)b.Tag!);
+            int width = ControlWidth(b);
+            string? symbol = (compact || !centered && b.TabIndex > 0) ? b.Text switch
+            {
+                "Settings" => "\uE713", "Pin" => "\uE718", "Audio" => "\uE767",
+                "Unmute" => "\uE74F", "Full screen" => "\uE740", "Exit full" => "\uE73F",
+                "Disconnect" => "\uE71A", "−" => "\uE921", "□" => "\uE922",
+                "❐" => "\uE923", "×" => "\uE8BB", _ => null
+            } : null;
+            if (b.Symbol != symbol)
+            {
+                b.Symbol = symbol;
+                b.Invalidate();
+            }
+            if (tips.GetToolTip(b) != b.AccessibleName) tips.SetToolTip(b, b.AccessibleName);
             b.SetBounds(x, Px(8), width, Px(40));
             x += width + Px(8);
         }

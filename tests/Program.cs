@@ -10,6 +10,14 @@ foreach (var size in new[] { new Size(480, 860), new Size(860, 480) })
 {
     var video = new Rectangle(8, 16, size.Width * dpi / 96, size.Height * dpi / 96);
     var original = video;
+    var work = new Rectangle(-1920, 0, 1920, 1080);
+    var fit = Layout.Fit(new Rectangle(-1800, 60, 512 * dpi / 96, 640 * dpi / 96),
+        work, size, dpi);
+    Check(work.Contains(fit));
+    Check(Math.Abs(fit.Width - fit.Height * size.Width / (double)size.Height) <= 1);
+    var rotated = Layout.Fit(fit, work, new Size(size.Height, size.Width), dpi);
+    Check(work.Contains(rotated));
+    Check(Math.Abs(rotated.Width - rotated.Height * size.Height / (double)size.Width) <= 1);
     var state = new AutoHide();
     void Tick(long now, bool inside, double expected, bool busy = false, bool motion = true)
     {

@@ -33,6 +33,7 @@ static DWORD WINAPI windowThread(void *ready) {
     SetTimer(child, 1, 50, nullptr);
     RECT previous = {};
     guint64 last = 0;
+    int width = 0, height = 0;
     MSG msg;
     while (GetMessage(&msg, nullptr, 0, 0) > 0) {
         if (msg.message == WM_TIMER && msg.hwnd == child) {
@@ -53,12 +54,29 @@ static DWORD WINAPI windowThread(void *ready) {
                 }
                 if (session && count && count != last) {
                     char line[64];
+                    auto pad = gst_element_get_static_pad(GST_ELEMENT(sink), "sink");
+                    auto caps = pad ? gst_pad_get_current_caps(pad) : nullptr;
+                    if (caps && gst_caps_get_size(caps)) {
+                        auto format = gst_caps_get_structure(caps, 0);
+                        int w, h;
+                        if (gst_structure_get_int(format, "width", &w) &&
+                            gst_structure_get_int(format, "height", &h) &&
+                            (w != width || h != height || !last)) {
+                            width = w;
+                            height = h;
+                            snprintf(line, sizeof line, "size %d %d\n", w, h);
+                            report(line);
+                        }
+                    }
+                    if (caps) gst_caps_unref(caps);
+                    if (pad) gst_object_unref(pad);
                     snprintf(line, sizeof line, "frames %llu\n", (unsigned long long)count);
                     report(line);
                 }
                 last = count;
                 g_object_unref(sink);
             } else last = 0;
+            if (!session) last = 0;
         }
         TranslateMessage(&msg);
         DispatchMessage(&msg);
