@@ -1,10 +1,12 @@
+![PocketPane visual identity](design/identity.svg)
+
 # PocketPane
 
 **Your iPhone, in a Windows window.**
 
 PocketPane is an experimental AirPlay receiver for Windows 11. The goal is to put a live view of your iPhone next to your work, whether you're demoing a mobile app, following a tutorial or checking a layout.
 
-> **Planning stage.** This repository currently contains the project brief. There is no installer or working receiver yet.
+> **Planning stage.** This repository currently contains the project brief and [design system](design/README.md). There is no installer or working receiver yet.
 
 ## The experience we're building
 
