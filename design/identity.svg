@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 348" width="960" height="348" font-family="Segoe UI, Arial, sans-serif">
+<title>PocketPane design specification</title><rect width="960" height="348" rx="24" fill="#0A1621"/>
+<g transform="translate(44 40)"><rect width="128" height="128" rx="32" fill="#112435"/>
+<rect x="16" y="32" width="96" height="64" rx="16" fill="#70E1CA"/>
+<rect x="24" y="40" width="80" height="48" rx="8" fill="#112435"/>
+<rect x="56" y="16" width="48" height="96" rx="16" fill="#F4F8FA"/>
+<rect x="64" y="24" width="32" height="80" rx="8" fill="#112435"/>
+<rect x="64" y="40" width="32" height="48" rx="8" fill="#70E1CA"/></g>
+<g fill="#F4F8FA"><text x="200" y="105" font-size="56" font-weight="600" letter-spacing="-2">PocketPane</text><text x="202" y="143" font-size="20" fill="#ADC1CF">Your iPhone, in a Windows window.</text>
+<rect x="618" y="58" width="80" height="80" rx="24" stroke="#70E1CA" stroke-width="2" fill="#112435"/><text x="658" y="105" text-anchor="middle" font-size="19">R24</text><rect x="718" y="58" width="80" height="80" rx="16" stroke="#70E1CA" stroke-width="2" fill="#112435"/><text x="758" y="105" text-anchor="middle" font-size="19">R16</text><rect x="818" y="58" width="80" height="80" rx="8" stroke="#70E1CA" stroke-width="2" fill="#112435"/><text x="858" y="105" text-anchor="middle" font-size="19">R8</text>
+<rect x="44" y="218" width="168" height="56" rx="8" fill="#112435"/><text x="44" y="305" font-family="monospace" font-size="17">#112435</text><rect x="220" y="218" width="168" height="56" rx="8" fill="#70E1CA"/><text x="220" y="305" font-family="monospace" font-size="17">#70E1CA</text><rect x="396" y="218" width="168" height="56" rx="8" fill="#F4F8FA"/><text x="396" y="305" font-family="monospace" font-size="17">#F4F8FA</text><rect x="572" y="218" width="168" height="56" rx="8" fill="#ADC1CF"/><text x="572" y="305" font-family="monospace" font-size="17">#ADC1CF</text><rect x="748" y="218" width="168" height="56" rx="8" fill="#FFA79B"/><text x="748" y="305" font-family="monospace" font-size="17">#FFA79B</text></g></svg>
