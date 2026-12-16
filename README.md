@@ -1,4 +1,4 @@
-![PocketPane visual identity](design/identity.svg)
+<img src="design/PocketPane.png" width="112" alt="PocketPane">
 
 # PocketPane
 

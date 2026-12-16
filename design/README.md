@@ -2,7 +2,7 @@
 
 ![PocketPane geometry and palette](identity.svg)
 
-The landscape frame represents the PC. The upright frame represents the phone. Their shared area lights up in mint. Repeat this idea in the pairing screen: show the outlines while waiting, then fill the intersection when video arrives. Always pair state with text.
+The mint P folds back like a pocket. The vertical opening echoes a phone screen. Keep the mark static during pairing and show connection status in a separate text label.
 
 ## Geometry
 
@@ -10,7 +10,7 @@ Use [tokens.json](tokens.json) as the source of truth. Dimensions are Windows ef
 
 ## Mark
 
-Use [PocketPane.svg](PocketPane.svg) without distortion. Reserve 25% of the mark width as clear space outside app icons. At 16px check that the outlines resolve to one pixel. Use the exact casing PocketPane. Keep the square tile for both themes.
+Use the [original PNG](PocketPane.png) for high-resolution artwork and the [multi-size Windows icon](PocketPane.ico) for the executable and taskbar. [PocketPane.svg](PocketPane.svg) embeds a 256 px raster preview for compatibility. Preserve the fold, aspect ratio and dark tile in both themes. Keep the spelling PocketPane.
 
 ## Interface
 
