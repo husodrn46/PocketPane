@@ -46,6 +46,42 @@ foreach (var size in new[] { new Size(480, 860), new Size(860, 480) })
     state.Update(17000, false, false, false, true);
     Check(state.Opacity == 1);
 }
+foreach (var dark in new[] { true, false })
+{
+    Theme.Dark = dark;
+    static double Luminance(Color value)
+    {
+        static double Linear(double c) => c <= 0.04045 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+        return .2126 * Linear(value.R / 255d) + .7152 * Linear(value.G / 255d) + .0722 * Linear(value.B / 255d);
+    }
+    foreach (var (ink, paper) in new[] { ("text", "surface"), ("text", "canvas"),
+        ("error", "canvas"), ("secondary", "canvas"), ("onAccent", "accent"), ("accent", "canvas") })
+    {
+        double a = Luminance(Theme.ColorOf(ink)), b = Luminance(Theme.ColorOf(paper));
+        Check((Math.Max(a, b) + .05) / (Math.Min(a, b) + .05) >= 4.5);
+    }
+}
+foreach (int dpi in new[] { 96, 120, 144, 192 })
+foreach (int width in new[] { 248, 295, 415, 416, 640, 1080 })
+foreach (bool bottom in new[] { true, false })
+{
+    using var bar = new Overlay { ClientSize = new Size(width * dpi / 96, 56 * dpi / 96) };
+    bar.Caption.Text = new string('X', 240);
+    var items = bottom ? new[] { ("Pin", 60), ("Audio", 76), ("Full screen", 104), ("Disconnect", 108) }
+                       : new[] { ("Settings", 80), ("−", 40), ("□", 40), ("×", 40) };
+    foreach (var (text, units) in items) bar.Add(text, () => { }, units);
+    bar.Actions[0].Active = true;
+    bar.Arrange(dpi, bottom);
+    Check(bar.Caption.AutoEllipsis && bar.Caption.Right <= bar.Actions[0].Left);
+    for (int i = 0; i < bar.Actions.Count; i++)
+    {
+        var button = bar.Actions[i];
+        Check(bar.ClientRectangle.Contains(button.Bounds));
+        Check(button.Height == 40 * dpi / 96 && button.Width >= button.Height);
+        if (i > 0) Check(button.Left >= bar.Actions[i - 1].Right + 8 * dpi / 96);
+        if (width < 416) Check(button.Symbol != null);
+    }
+}
 var path = Path.GetTempFileName();
 try
 {
@@ -54,4 +90,4 @@ try
     Check(Appearance.Load(path) == new Appearance(false, false));
 }
 finally { File.Delete(path); }
-Console.WriteLine("Overlay timing, interaction, four DPI layouts, two orientations and preference persistence passed.");
+Console.WriteLine("Overlay timing, button bounds, theme contrast, four DPI layouts, both orientations and preference persistence passed.");

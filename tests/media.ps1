@@ -27,6 +27,8 @@ try {
     if ($p.ExitCode) { throw "Pipeline failed with exit code $($p.ExitCode)" }
     $runs = $read.Result.Split([string[]]@("eos"), [StringSplitOptions]::RemoveEmptyEntries)
     foreach ($i in 0,1) {
+        $expected = @('size 360 640','size 640 360')[$i]
+        if (!$runs[$i].Contains($expected)) { throw "Missing $expected caps event" }
         $matchesFound = [regex]::Matches($runs[$i], 'frames (\d+)')
         if (!$matchesFound.Count) { throw 'No rendered frames' }
         $count = [int]$matchesFound[$matchesFound.Count - 1].Groups[1].Value

@@ -5,6 +5,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
-  <ItemGroup><Compile Include="../src/Appearance.cs" /></ItemGroup>
+  <ItemGroup>
+    <Compile Include="../src/Appearance.cs" />
+    <Compile Include="../src/Chrome.cs" />
+    <EmbeddedResource Include="../design/tokens.json" LogicalName="Tokens" />
+  </ItemGroup>
 </Project>

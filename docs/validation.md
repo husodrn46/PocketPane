@@ -38,7 +38,15 @@ dotnet run --project tests -c Release
 ./tests/media.ps1 -Msys C:\msys64
 python tests/discovery.py (Get-NetIPAddress -InterfaceAlias Ethernet -AddressFamily IPv4).IPAddress
 dotnet run --project experiments/Hid -c Release
+# Optional with the app open, from Windows PowerShell 5.1
+./tests/measure.ps1 -Seconds 900 | Export-Csv -NoTypeInformation artifacts/session.csv
 ```
+
+The optional measurement script reads the video panel's accessibility
+description once per second. It reports process identifiers, session number,
+elapsed times, rendered FPS, CPU, memory and surface dimensions locally.
+Empty video fields indicate no accessible video panel. A value of zero FPS
+can mean a stationary screen or interrupted frames. Use motion to distinguish them.
 
 ## Physical acceptance procedure
 
